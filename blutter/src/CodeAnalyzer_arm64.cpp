@@ -3646,9 +3646,9 @@ void FunctionAnalyzer::asm2il()
 	} while (!insn.IsEnd());
 }
 
-void CodeAnalyzer::asm2il(DartFunction* dartFn, AsmInstructions& asm_insns)
+void CodeAnalyzer::asm2il(AnalyzedFnData& data, AsmInstructions& asm_insns)
 {
-	FunctionAnalyzer analyzer{ dartFn->GetAnalyzedData(), dartFn, asm_insns, app };
+	FunctionAnalyzer analyzer{ &data, &data.dartFn, asm_insns, app };
 	analyzer.asm2il();
 }
 

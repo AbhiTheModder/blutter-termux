@@ -435,7 +435,9 @@ void DartDumper::DumpCode(const char* out_dir)
 {
 	std::filesystem::create_directory(out_dir);
 
-	Disassembler disasmer;
+#ifndef NO_CODE_ANALYSIS
+	CodeAnalyzer analyzer{ app };
+#endif
 
 	for (auto dartLib : app.libs) {
 		if (dartLib->isInternal)
@@ -462,8 +464,9 @@ void DartDumper::DumpCode(const char* out_dir)
 #ifndef NO_CODE_ANALYSIS
 				// use as app is loaded at zero
 				if (dartFn->Size() > 0) {
-					auto& asmTexts = dartFn->GetAnalyzedData()->asmTexts.Data();
-					auto& il_insns = dartFn->GetAnalyzedData()->il_insns;
+					auto analysis = analyzer.Analyze(*dartFn);
+					auto& asmTexts = analysis->asmTexts.Data();
+					auto& il_insns = analysis->il_insns;
 					auto il_itr = il_insns.begin();
 					AddrRange range;
 					ASSERT(!asmTexts.empty());

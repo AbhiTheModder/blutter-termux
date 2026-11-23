@@ -1,6 +1,7 @@
 #pragma once
 #include "DartFnBase.h"
-#include "CodeAnalyzer.h"
+
+class DartAbstractType;
 
 class DartClass;
 class DartApp;
@@ -82,9 +83,6 @@ public:
 	std::vector<FnParam>& Params() { return signature.Params(); }
 	FnParam& Param(int i) { return signature.Param(i); }
 
-	void SetAnalyzedData(std::unique_ptr<AnalyzedFnData> data);
-	AnalyzedFnData* GetAnalyzedData() { return analyzedData.get(); }
-
 	std::string ToCallStatement(const std::vector<std::shared_ptr<VarItem>>& args) const;
 	void PrintHead(std::ostream& of) const;
 	void PrintFoot(std::ostream& of) const;
@@ -107,7 +105,6 @@ private:
 	//uint32_t code_size; // code size
 
 	DartFunctionSignature signature;
-	std::unique_ptr<AnalyzedFnData> analyzedData;
 
 	friend class DartApp;
 };

@@ -9,28 +9,12 @@ AnalyzedFnData::AnalyzedFnData(DartApp& app, DartFunction& dartFn, AsmTexts asmT
 {
 }
 
-void CodeAnalyzer::AnalyzeAll()
+std::unique_ptr<AnalyzedFnData> CodeAnalyzer::Analyze(DartFunction& dartFn)
 {
-	Disassembler disasmer;
-
-	for (auto lib : app.libs) {
-		if (lib->isInternal)
-			continue;
-		for (auto cls : lib->classes) {
-			for (auto dartFn : cls->Functions()) {
-				if (dartFn->Size() == 0)
-					continue;
-
-				// start from PayloadAddress or Address?
-				// the assemblies will be deleted after finish analysis because assembly with details consume too much memory
-				auto asm_insns = disasmer.Disasm((uint8_t*)dartFn->MemAddress(), dartFn->Size(), dartFn->Address());
-
-				dartFn->SetAnalyzedData(std::make_unique<AnalyzedFnData>(app, *dartFn, convertAsm(asm_insns)));
-
-				asm2il(dartFn, asm_insns);
-			}
-		}
-	}
+	auto asm_insns = disassembler.Disasm((uint8_t*)dartFn.MemAddress(), dartFn.Size(), dartFn.Address());
+	auto data = std::make_unique<AnalyzedFnData>(app, dartFn, convertAsm(asm_insns));
+	asm2il(*data, asm_insns);
+	return data;
 }
 
 #endif // NO_CODE_ANALYSIS

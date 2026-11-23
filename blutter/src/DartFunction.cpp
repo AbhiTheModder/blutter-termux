@@ -4,7 +4,6 @@
 #include "DartLibrary.h"
 #include "DartApp.h"
 #include "VarValue.h"
-#include "CodeAnalyzer.h"
 #include <numeric>
 #include <array>
 
@@ -192,14 +191,6 @@ DartFunction* DartFunction::GetOutermostFunction() const
 		topFn = topFn->parent;
 	}
 	return topFn;
-}
-
-void DartFunction::SetAnalyzedData(std::unique_ptr<AnalyzedFnData> data)
-{
-	// must never be called more than once
-	ASSERT(!analyzedData);
-	
-	analyzedData = std::move(data);
 }
 
 static const auto BinaryOpNames = std::to_array<std::string>({ "+", "-", "*", "/", "~/", "%", "&", "|" });

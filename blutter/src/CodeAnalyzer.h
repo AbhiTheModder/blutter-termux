@@ -189,10 +189,10 @@ public:
 	int32_t typeArgumentLocalOffset{ 0 };
 
 	void InitState() { state = std::make_unique<AnalyzingState>(stackSize); }
-	void DestroyState() { state.release(); }
+	void DestroyState() { state.reset(); }
 	AnalyzingState* State() const { return state.get(); }
 	void InitVars() { vars = std::make_unique<AnalyzingVars>(); }
-	void DestroyVars() { vars.release(); }
+	void DestroyVars() { vars.reset(); }
 	AnalyzingVars* Vars() const { return vars.get(); }
 
 private:
@@ -207,13 +207,14 @@ class CodeAnalyzer
 public:
 	CodeAnalyzer(DartApp& app) : app(app) {};
 
-	void AnalyzeAll();
+	std::unique_ptr<AnalyzedFnData> Analyze(DartFunction& dartFn);
 
 private:
 	static AsmTexts convertAsm(AsmInstructions& asm_insns);
 	
 	// implementation is specific to architecture
-	void asm2il(DartFunction* dartFn, AsmInstructions& asm_insns);
+	void asm2il(AnalyzedFnData& data, AsmInstructions& asm_insns);
 
 	DartApp& app;
+	Disassembler disassembler;
 };

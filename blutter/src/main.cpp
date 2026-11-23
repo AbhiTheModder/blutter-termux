@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "DartApp.h"
 #include "DartDumper.h"
-#include "CodeAnalyzer.h"
 #include "FridaWriter.h"
 #include "args.hxx"
 #include <filesystem>
@@ -35,11 +34,6 @@ int main(int argc, char** argv)
 		app.ExitScope();
 
 		app.EnterScope();
-#ifndef NO_CODE_ANALYSIS
-		std::cout << "Analyzing the application\n";
-		CodeAnalyzer analyzer{ app };
-		analyzer.AnalyzeAll();
-#endif
 
 		DartDumper dumper{ app };
 		std::cout << "Dumping Object Pool\n";
